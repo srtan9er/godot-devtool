@@ -1,7 +1,7 @@
 ﻿# godot-devtool
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.1.0-blue.svg)](CHANGELOG.zh-CN.md)
+[![Version](https://img.shields.io/badge/version-3.2.0-blue.svg)](CHANGELOG.zh-CN.md)
 [![Godot](https://img.shields.io/badge/Godot-4.x-478cbf.svg)](https://godotengine.org/)
 [![MCP](https://img.shields.io/badge/MCP-server-111827.svg)](https://modelcontextprotocol.io/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6.svg)](https://www.typescriptlang.org/)
@@ -33,6 +33,7 @@ MCP client
 - editor 和 runtime session 使用 `projectPath`、`context`、`sessionId`、`runId` 定位；实时目标不唯一时会返回候选项，不会静默猜测。
 - `run_project` 会创建可追踪的运行实例。多游戏实例并行时，使用 `list_run_instances`、`get_debug_output`、`stop_project` 和 `stop_run_instance` 配合 `runId` 定位。
 - `get_capabilities` 支持 `project_setup`、`live_editor`、`runtime_test`、`multi_instance`、`release_verify` 等 workflow 过滤，减少助手上下文占用。
+- `tools/list` 固定为 router 视图：只暴露入口工具和工具分类 metadata，不支持 cursor 分页，也没有环境变量模式切换；完整输入 schema 通过过滤后的 `get_capabilities` 获取。
 
 ## 环境要求
 
@@ -54,10 +55,10 @@ MCP client
 
 ## 从本地构建安装
 
-1. 从源码构建，或把已发布的 release zip 解压到稳定路径。本版本的 release asset 名称是 `godot-devtool-build-3.1.0.zip`。
+1. 从源码构建，或把已发布的 release zip 解压到稳定路径。本版本的 release asset 名称是 `godot-devtool-build-3.2.0.zip`。
 
    ```powershell
-   Expand-Archive ".\godot-devtool-build-3.1.0.zip" "E:\godot-devtool" -Force
+   Expand-Archive ".\godot-devtool-build-3.2.0.zip" "E:\godot-devtool" -Force
    ```
 
 2. 确认 server 入口和插件文件存在：
@@ -200,7 +201,7 @@ Do not edit unrelated files.
 
 ## 能做什么
 
-请把 `get_capabilities` 当作真实能力来源。默认调用只返回轻量工具目录，包括 `routeGroup`、`transport`、`riskLevel`、`requiresEditor`、`requiresRuntime`；当某个工具复用共享能力实现时，也会返回 `canonicalName`。默认响应不包含输入 schema。需要 schema 时，先用 `routeGroup`、`transport`、`riskLevel`、`toolNames` 或 `query` 缩小范围，再设置 `includeSchemas=true`；未过滤的 schema 请求会被拒绝，避免返回体过大。
+请把 `get_capabilities` 当作真实能力来源。MCP `tools/list` 是上下文预算安全的 router 入口面：只暴露 `get_capabilities`、`get_godot_version` 和 `list_projects`，并在 `_meta.toolCategories` 中给出 route group、workflow、transport 和 risk level 分类摘要。它不支持 cursor 分页，也不提供通过环境变量切回 full-schema `tools/list` 的模式。`get_capabilities` 默认调用只返回轻量工具目录，包括 `routeGroup`、`transport`、`riskLevel`、`requiresEditor`、`requiresRuntime`；当某个工具复用共享能力实现时，也会返回 `canonicalName`。默认响应不包含输入 schema。需要完整输入 schema 时，先用 `workflow`、`routeGroup`、`transport`、`riskLevel`、`toolNames` 或 `query` 缩小范围，再设置 `includeSchemas=true`；未过滤的 schema 请求会被拒绝，避免返回体过大。
 
 项目工具可以检查 `project.godot`、列出项目、读取和修改项目设置、用 Godot 原生格式配置 InputMap、运行/停止项目、按 export preset 导出、更新 Godot 4.4+ UID，并执行适合 CI、审查和发布流程的项目检查。场景和节点工具可以创建/打开/保存场景，读取场景树，添加、删除、重命名、复制和移动节点，用结构化 Variant 写入属性，管理节点分组，检查依赖，并执行跨场景属性修改。
 
@@ -495,7 +496,7 @@ Browser visualizer 工具用于启动、查看和停止本地只读仪表盘。�
 - 场景、节点、资源或脚本需要 Godot 解析时，使用 `headless_godot`。
 - 只有当前编辑器状态重要时，才使用 `editor_ws`。
 - 只有游戏正在运行，并且需要实时游戏状态、输入、截图或 QA 断言时，才使用 `runtime_ws`。
-- 不熟悉工作流前，先调用 `get_capabilities`。只为当前路由分组或精确工具名请求 schema。
+- 不熟悉工作流前，先调用 `get_capabilities`。只为当前 workflow、路由分组或精确工具名请求 schema；不要依赖 `tools/list` 获取完整 schema。
 
 ## 验证
 

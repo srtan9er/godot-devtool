@@ -2,7 +2,7 @@
 name: godot-devtool-live-editor
 description: "Use with godot-devtool for live Godot editor operations through editor_ws, including selection, Inspector edits, UndoRedo scene changes, Dock status, and plugin reload."
 metadata:
-  version: "3.1.0"
+  version: "3.2.0"
   mcp_server: "godot-devtool"
 ---
 

@@ -2,7 +2,7 @@
 name: godot-devtool-scene-authoring
 description: "Use with godot-devtool for saved scene/resource/script authoring through native and headless Godot tools."
 metadata:
-  version: "3.1.0"
+  version: "3.2.0"
   mcp_server: "godot-devtool"
 ---
 

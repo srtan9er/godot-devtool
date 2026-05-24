@@ -2,9 +2,9 @@
 
 English | [中文](ROADMAP.zh-CN.md)
 
-Completed releases are tracked in [CHANGELOG.md](CHANGELOG.md). This file only tracks future work after `3.1.0`.
+Completed releases are tracked in [CHANGELOG.md](CHANGELOG.md). This file only tracks future work after `3.2.0`.
 
-The 3.0.0 architecture scope for shared broker usage, multi-agent MCP clients, multi-game instances, context-budget filtering, port cleanup, and split addon files is complete locally and is documented in [docs/superpowers/plans/2026-05-14-3.0.0-architecture.md](docs/superpowers/plans/2026-05-14-3.0.0-architecture.md).
+The route-hardening Spec Kit plan is tracked in [specs/001-route-hardening/plan.md](specs/001-route-hardening/plan.md). It also preserves the completed 2.4.0 runtime compatibility and 3.0.0 shared-broker architecture baselines that future live-route work depends on.
 
 ## Future Versions
 

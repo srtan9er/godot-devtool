@@ -1,7 +1,7 @@
 ﻿# godot-devtool
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.1.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.2.0-blue.svg)](CHANGELOG.md)
 [![Godot](https://img.shields.io/badge/Godot-4.x-478cbf.svg)](https://godotengine.org/)
 [![MCP](https://img.shields.io/badge/MCP-server-111827.svg)](https://modelcontextprotocol.io/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6.svg)](https://www.typescriptlang.org/)
@@ -33,6 +33,7 @@ MCP client
 - Editor and runtime sessions are identified by `projectPath`, `context`, `sessionId`, and `runId`; ambiguous live targets return candidates instead of guessing.
 - `run_project` creates tracked run instances. Use `list_run_instances`, `get_debug_output`, `stop_project`, and `stop_run_instance` with `runId` when multiple game instances are active.
 - `get_capabilities` supports focused workflow filters such as `project_setup`, `live_editor`, `runtime_test`, `multi_instance`, and `release_verify` to keep assistant context small.
+- `tools/list` is router-only: it exposes only entry tools plus tool category metadata, with no cursor pagination or environment-variable mode switch. Load full tool input schemas through filtered `get_capabilities` calls.
 
 ## Requirements
 
@@ -54,10 +55,10 @@ The repository is also packaged like an IDE plugin bundle for agentic coding too
 
 ## Install From Local Build
 
-1. Build from source, or extract a published release zip to a stable path. The release asset name for this version is `godot-devtool-build-3.1.0.zip`.
+1. Build from source, or extract a published release zip to a stable path. The release asset name for this version is `godot-devtool-build-3.2.0.zip`.
 
    ```powershell
-   Expand-Archive ".\godot-devtool-build-3.1.0.zip" "E:\godot-devtool" -Force
+   Expand-Archive ".\godot-devtool-build-3.2.0.zip" "E:\godot-devtool" -Force
    ```
 
 2. Confirm the server entry exists:
@@ -200,7 +201,7 @@ WebSocket 端口: 8766
 
 ## What It Can Do
 
-Use `get_capabilities` as the source of truth. The default call returns a lightweight catalog with `routeGroup`, `transport`, `riskLevel`, `requiresEditor`, `requiresRuntime`, and `canonicalName` when a tool is implemented through a shared capability. It does not include input schemas by default. To load schemas, narrow the request with `routeGroup`, `transport`, `riskLevel`, `toolNames`, or `query`, then set `includeSchemas=true`; unfiltered schema requests are rejected to keep the response small.
+Use `get_capabilities` as the source of truth. The MCP `tools/list` response is a context-budget-safe router surface: it exposes only `get_capabilities`, `get_godot_version`, and `list_projects`, plus `_meta.toolCategories` summaries for route groups, workflows, transports, and risk levels. It does not support cursor pagination and does not provide an environment-variable switch back to full-schema `tools/list`. The default `get_capabilities` call returns a lightweight catalog with `routeGroup`, `transport`, `riskLevel`, `requiresEditor`, `requiresRuntime`, and `canonicalName` when a tool is implemented through a shared capability. It does not include input schemas by default. To load full input schemas, narrow the request with `workflow`, `routeGroup`, `transport`, `riskLevel`, `toolNames`, or `query`, then set `includeSchemas=true`; unfiltered schema requests are rejected to keep the response small.
 
 Core project tools inspect `project.godot`, list projects, read and update project settings with dry-run support, configure InputMap actions with native Godot syntax, run the project, stop the current run, export configured presets, update Godot 4.4+ UIDs, and run release-friendly project checks. Scene and node tools create/open/save scenes, inspect scene trees, add/delete/rename/duplicate/move nodes, update properties with structured Variant values, manage groups, inspect dependencies, and apply cross-scene edits.
 
@@ -495,7 +496,7 @@ The table below is generated from the actual tool definitions so the README stay
 - Use `headless_godot` routes when Godot must load or mutate scenes/resources/scripts correctly.
 - Use `editor_ws` only when the current open editor state matters.
 - Use `runtime_ws` only after the game is running and you need live game state, input, screenshots, or QA assertions.
-- Use `get_capabilities` before automating unfamiliar workflows. Request schemas only for the active route group or exact tools.
+- Use `get_capabilities` before automating unfamiliar workflows. Request schemas only for the active workflow, route group, or exact tools; do not rely on `tools/list` for full schemas.
 
 ## Verification
 

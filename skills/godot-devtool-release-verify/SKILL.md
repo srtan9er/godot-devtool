@@ -2,7 +2,7 @@
 name: godot-devtool-release-verify
 description: "Use when changing or releasing the godot-devtool MCP package itself, including tool catalog, build output, Godot addon, docs, and local Skill sync."
 metadata:
-  version: "3.1.0"
+  version: "3.2.0"
   mcp_server: "godot-devtool"
 ---
 

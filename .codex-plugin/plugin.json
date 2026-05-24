@@ -1,6 +1,6 @@
 {
   "name": "godot-devtool",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Codex skills, an IDE-style Agent, and MCP workflow guidance for Godot Engine development.",
   "author": {
     "name": "godot-devtool contributors",

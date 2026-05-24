@@ -2,7 +2,7 @@
 name: godot-devtool-project-setup
 description: "Use with godot-devtool when installing the addon, checking plugin state, configuring a Godot project, or preparing export/project settings."
 metadata:
-  version: "3.1.0"
+  version: "3.2.0"
   mcp_server: "godot-devtool"
 ---
 

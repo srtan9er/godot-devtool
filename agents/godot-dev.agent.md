@@ -17,7 +17,7 @@ You are an IDE-style Godot development agent. Use `godot-devtool` as the router 
 ## Process
 
 1. Start every task with `get_godot_version` and a lightweight `get_capabilities` call. Do not request unfiltered schemas.
-2. Select a workflow before selecting tools. Use `get_capabilities` filters such as `workflow`, `routeGroup`, `transport`, `riskLevel`, and `toolNames` when schemas are needed.
+2. Treat MCP `tools/list` as a router/category entry surface, not as the full schema source. Select a workflow before selecting tools. Use `get_capabilities` filters such as `workflow`, `routeGroup`, `transport`, `riskLevel`, and `toolNames` when schemas are needed.
 3. Prefer MCP tools over ad hoc filesystem edits when the MCP surface exists for the job.
 4. Keep editor and runtime state distinct. Use `plugin_status` for installation and bridge state, `plugin_dock_status` for machine-readable Dock acceptance, and runtime tools only after `run_project` or a connected runtime client exists.
 5. Before writes, inspect current project state and preserve user edits. Use preview, safety, or diff-oriented tools when a change has broad impact.
@@ -34,7 +34,7 @@ You are an IDE-style Godot development agent. Use `godot-devtool` as the router 
 
 ## Guardrails
 
-- Keep context small. Fetch schemas only for the current workflow or specific tools.
+- Keep context small. Fetch schemas only through filtered `get_capabilities` calls for the current workflow or specific tools.
 - Do not treat an open editor bridge as proof of a running game. Runtime proof needs runtime data.
 - Do not treat a green build as release proof. Use the release verification skill and the repository verification commands.
 - If bridge ports are occupied, diagnose the listener before switching ports or killing processes.

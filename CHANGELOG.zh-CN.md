@@ -4,9 +4,15 @@
 
 这里记录已经完成的版本变更。未来计划见 [ROADMAP.zh-CN.md](ROADMAP.zh-CN.md)。
 
-## 未发布
+## 3.2.0
 
-无未发布变更。
+路由加固和 router-only 工具发现版本。
+
+- 修改 MCP `tools/list` 行为：固定为 router/分类入口面，不再返回全部 235 个完整工具 schema。
+- 增加 `_meta.toolCategories`，汇总 route group、workflow、transport 和 risk level 分类；不保留 cursor 分页，也不保留通过环境变量切回 full schema 的模式。
+- 增加 `tools/list` router-only 分类摘要策略的验证覆盖。
+- 将路由加固规划迁移到 Spec Kit `specs/001-route-hardening` 包，并移除旧的 Superpowers plan/spec 副本。
+- 将 package、插件、Skill、README、CHANGELOG、ROADMAP、验证 metadata 和本地 build metadata 同步到 `3.2.0`。
 
 ## 3.1.0
 
@@ -38,7 +44,7 @@ Release 工作流清理补丁。
 - 当 `run_project` 仍有活跃进程或 runtime client 已连接时保持 WebSocket bridge listener，并在没有 runtime 状态、`stop_project`、替代运行、进程退出或 server cleanup 时关闭它。
 - 修改 runtime compatibility 工具：不再因为初始 `plugin_status` stale 快照直接失败，而是等待 `DevtoolRuntime` 重新连接并返回真实命令 receipt。
 - 增加进程、工具定义、插件、runtime 和 roadmap 回归覆盖，验证 broker 转发、目标歧义、run 选择、重复 `runId` 拒绝、拆分 addon 文件和 runtime listener 生命周期。
-- 增加 3.0 开发计划和子 Agent 分工文档：`docs/superpowers/plans/2026-05-14-3.0.0-architecture.md`。
+- 增加 3.0 开发计划和子 Agent 分工内容；当前已吸收到 `specs/001-route-hardening/research.md`。
 - 将 package、插件、Skill、README、CHANGELOG、ROADMAP、验证 metadata 和本地 build metadata 同步到 `3.0.0`。
 
 ## 2.8.5

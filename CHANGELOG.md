@@ -4,9 +4,15 @@ English | [中文](CHANGELOG.zh-CN.md)
 
 All notable completed changes are tracked here. Future work is tracked in [ROADMAP.md](ROADMAP.md).
 
-## Unreleased
+## Version 3.2.0
 
-No unreleased changes.
+Route hardening and router-only tool discovery release.
+
+- Changed MCP `tools/list` to a router-only category entry surface instead of returning all 235 full tool schemas.
+- Added `_meta.toolCategories` summaries for route groups, workflows, transports, and risk levels, with no cursor pagination or environment-variable fallback to full schemas.
+- Added verification coverage for the `tools/list` router-only category summary policy.
+- Moved route-hardening planning into the Spec Kit `specs/001-route-hardening` package and removed the legacy Superpowers plan/spec copies.
+- Synchronized package, plugin, Skill, README, CHANGELOG, ROADMAP, verification metadata, and local build metadata to `3.2.0`.
 
 ## Version 3.1.0
 
@@ -38,7 +44,7 @@ Shared broker, multi-agent, and multi-instance architecture release.
 - Kept the WebSocket bridge listener alive while a `run_project` process is active or a runtime client is connected, then stopped it when no runtime state remains or on `stop_project`, replacement runs, process exit, or server cleanup.
 - Changed runtime compatibility tools to wait for `DevtoolRuntime` to reconnect and return a real command receipt instead of failing on an initial `plugin_status` stale snapshot.
 - Added process, tool-definition, plugin, runtime, and roadmap regression coverage for broker forwarding, target ambiguity, run selection, duplicate `runId` rejection, split addon files, and runtime listener persistence.
-- Added the 3.0 development plan and sub-agent work distribution under `docs/superpowers/plans/2026-05-14-3.0.0-architecture.md`.
+- Added the 3.0 development plan and sub-agent work distribution, now absorbed into `specs/001-route-hardening/research.md`.
 - Synchronized package, plugin, Skill, README, CHANGELOG, ROADMAP, verification metadata, and local build metadata to `3.0.0`.
 
 ## Version 2.8.5

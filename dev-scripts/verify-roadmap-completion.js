@@ -13,6 +13,7 @@ const exportConfig = await import('../build/godot/exportConfig.js');
 const websocketPort = Number(process.env.GODOT_DEVTOOL_VERIFY_ROADMAP_WS_PORT ?? 18768);
 const safetyRecovery = await import('../build/godot/safetyRecovery.js');
 const toolDefinitions = await import('../build/tools/toolDefinitions.js');
+const toolListPolicy = await import('../build/server/toolListPolicy.js');
 const { GodotServer } = await import('../build/server/GodotServer.js');
 
 const projectPath = await mkdtemp(join(tmpdir(), 'godot-devtool-roadmap-'));
@@ -257,7 +258,15 @@ try {
     tsconfigRaw,
     packageRaw,
     skillRaw,
-    planRaw,
+    constitutionRaw,
+    routeSpecRaw,
+    routePlanRaw,
+    routeResearchRaw,
+    routeDataModelRaw,
+    routeContractRaw,
+    routeQuickstartRaw,
+    routeTasksRaw,
+    routeChecklistRaw,
     gitignore,
   ] = await Promise.all([
     readRepoFile('README.md'),
@@ -270,7 +279,15 @@ try {
     readRepoFile('tsconfig.json'),
     readRepoFile('package.json'),
     readRepoFile('skills/godot-devtool/SKILL.md'),
-    readRepoFile('docs/superpowers/plans/2026-05-14-3.0.0-architecture.md'),
+    readRepoFile('.specify/memory/constitution.md'),
+    readRepoFile('specs/001-route-hardening/spec.md'),
+    readRepoFile('specs/001-route-hardening/plan.md'),
+    readRepoFile('specs/001-route-hardening/research.md'),
+    readRepoFile('specs/001-route-hardening/data-model.md'),
+    readRepoFile('specs/001-route-hardening/contracts/route-hardening-gates.md'),
+    readRepoFile('specs/001-route-hardening/quickstart.md'),
+    readRepoFile('specs/001-route-hardening/tasks.md'),
+    readRepoFile('specs/001-route-hardening/checklists/requirements.md'),
     readRepoFile('.gitignore'),
   ]);
   const tsconfig = JSON.parse(tsconfigRaw);
@@ -308,6 +325,21 @@ try {
   const defaultDockStatusTool = capabilities.tools.find((tool) => tool.name === 'plugin_dock_status');
   assert.ok(defaultDockStatusTool);
   assert.deepEqual(defaultDockStatusTool.workflows, ['live_editor']);
+  process.env.GODOT_DEVTOOL_TOOLS_LIST_MODE = 'full';
+  const toolListFirstPage = toolListPolicy.createToolListPage(toolDefinitions.GODOT_TOOL_DEFINITIONS);
+  delete process.env.GODOT_DEVTOOL_TOOLS_LIST_MODE;
+  assert.equal(toolListFirstPage._meta.toolListMode, toolListPolicy.TOOL_LIST_MODE_ROUTER);
+  assert.deepEqual(toolListFirstPage.tools.map((tool) => tool.name), toolListPolicy.TOOL_LIST_ENTRY_TOOL_NAMES);
+  assert.equal(toolListFirstPage.nextCursor, undefined);
+  assert.ok(Buffer.byteLength(JSON.stringify(toolListFirstPage), 'utf8') < 20000);
+  assert.equal(toolListFirstPage._meta.toolCategories.totalToolCount, toolDefinitions.GODOT_TOOL_DEFINITIONS.length);
+  assert.ok(toolListFirstPage._meta.toolCategories.routeGroups.some((entry) => entry.name === 'scene' && entry.count > 0));
+  assert.ok(toolListFirstPage._meta.toolCategories.workflows.some((entry) => entry.name === 'runtime_test' && entry.count > 0));
+  assert.ok(toolListFirstPage._meta.toolCategories.transports.some((entry) => entry.name === 'runtime_ws' && entry.count > 0));
+  assert.doesNotMatch(
+    await readRepoFile('src/server/toolListPolicy.ts'),
+    /GODOT_DEVTOOL_TOOLS_LIST_MODE|TOOL_LIST_MODE_FULL|TOOL_LIST_MODE_PAGED_STUB|encodeCursor|decodeCursor|nextCursor|toToolStub/
+  );
   const unfilteredSchemaResponse = server.handleGetCapabilities({ includeSchemas: true });
   assert.equal(unfilteredSchemaResponse.isError, true);
   assert.match(unfilteredSchemaResponse.content[0].text, /requires routeGroup, transport, riskLevel, toolNames, or query/);
@@ -520,7 +552,11 @@ try {
   assert.match(readmeZh, /Codex Desktop 使用 `config\.toml` 的 TOML 格式/);
   assert.match(readme, /\[mcp_servers\.godot-devtool\]/);
   assert.match(readmeZh, /\[mcp_servers\.godot-devtool\]/);
-  assert.match(readme, /The default call returns a lightweight catalog/);
+  assert.match(readme, /The default `get_capabilities` call returns a lightweight catalog/);
+  assert.match(readme, /`tools\/list` response is a context-budget-safe router surface/);
+  assert.match(readme, /_meta\.toolCategories/);
+  assert.match(readme, /no cursor pagination or environment-variable mode switch/);
+  assert.doesNotMatch(readme, /GODOT_DEVTOOL_TOOLS_LIST_MODE|paged_stub|compatibility escape hatch/);
   assert.match(readme, /unfiltered schema requests are rejected/);
   assert.match(readme, /toolNames=\["plugin_install","plugin_status","plugin_reload","plugin_cleanup_port"\]/);
   assert.match(readme, /The stdio MCP server starts without opening that port/);
@@ -534,6 +570,10 @@ try {
   assert.doesNotMatch(readme, /GODOT_DEVTOOL_WS_LIFETIME|long-lived bridge|session lifetime/i);
   assert.match(readme, /switching ports creates a separate bridge/);
   assert.match(readmeZh, /默认调用只返回轻量工具目录/);
+  assert.match(readmeZh, /MCP `tools\/list` 是上下文预算安全的 router 入口面/);
+  assert.match(readmeZh, /_meta\.toolCategories/);
+  assert.match(readmeZh, /不支持 cursor 分页，也没有环境变量模式切换/);
+  assert.doesNotMatch(readmeZh, /GODOT_DEVTOOL_TOOLS_LIST_MODE|paged_stub|兼容逃生口/);
   assert.match(readmeZh, /未过滤的 schema 请求会被拒绝/);
   assert.match(readmeZh, /toolNames=\["plugin_install","plugin_status","plugin_reload","plugin_cleanup_port"\]/);
   assert.match(readmeZh, /stdio MCP server 仍会启动但不会立即打开该端口/);
@@ -576,7 +616,12 @@ try {
   assert.match(skillRaw, /E:\/godot-devtool\/build\/index\.js/);
   assert.match(skillRaw, /plugin_install/);
   assert.match(skillRaw, /runtime_ws/);
-  assert.match(skillRaw, new RegExp(`All ${toolDefinitions.GODOT_TOOL_DEFINITIONS.length} tools are discoverable through ` + '`get_capabilities`'));
+  assert.match(skillRaw, new RegExp(`All ${toolDefinitions.GODOT_TOOL_DEFINITIONS.length} tools and full input schemas are discoverable through filtered ` + '`get_capabilities`'));
+  assert.match(skillRaw, /`tools\/list` is intentionally context-budget-safe/);
+  assert.match(skillRaw, /_meta\.toolCategories/);
+  assert.match(skillRaw, /router-only/);
+  assert.match(skillRaw, /no cursor pagination and no environment-variable fallback/);
+  assert.match(agentRaw, /Treat MCP `tools\/list` as a router\/category entry surface/);
   assert.match(skillRaw, /workflow.*routeGroup.*toolNames/);
   for (const splitSkill of [
     'godot-devtool-project-setup',
@@ -620,7 +665,7 @@ try {
   assert.doesNotMatch(skillRaw, /node_set_property/);
   assert.equal(existsSync(join(process.cwd(), 'skills/godot-devtool/agents/openai.yaml')), false);
   assert.equal(packageJson.scripts['check:project'], 'npm run build && node dev-scripts/check-project.js');
-  assert.equal(packageJson.scripts['verify:tools'], 'npm run build && node dev-scripts/verify-tool-definitions.js');
+  assert.equal(packageJson.scripts['verify:tools'], 'npm run build && node dev-scripts/verify-tool-definitions.js && node dev-scripts/verify-tool-list-policy.js');
   assert.equal(packageJson.scripts['verify:skill'], 'npm run build && node dev-scripts/verify-skill-sync.js');
   assert.equal(packageJson.scripts['sync:skill'], 'npm run build && node dev-scripts/sync-installed-skill.js');
   assert.equal(packageJson.scripts['verify:visualizer'], 'npm run build && node dev-scripts/verify-browser-visualizer.js');
@@ -643,6 +688,7 @@ try {
   assert.ok(existsSync(join(process.cwd(), 'dev-scripts/verify-godot-plugin.js')));
   assert.ok(existsSync(join(process.cwd(), 'dev-scripts/verify-browser-visualizer.js')));
   assert.ok(existsSync(join(process.cwd(), 'dev-scripts/verify-godot-runtime.js')));
+  assert.ok(existsSync(join(process.cwd(), 'dev-scripts/verify-tool-list-policy.js')));
   assert.ok(existsSync(join(process.cwd(), 'dev-scripts/verify-skill-sync.js')));
   assert.ok(existsSync(join(process.cwd(), 'dev-scripts/sync-installed-skill.js')));
   assert.equal(pluginManifest.name, 'godot-devtool');
@@ -698,16 +744,51 @@ try {
   assert.doesNotMatch(roadmapZh, /### 1\.3\.0/);
   assert.match(roadmap, /## Future Versions/);
   assert.match(roadmapZh, /## 未来计划/);
-  assert.match(roadmap, /3\.0\.0 architecture scope/);
-  assert.match(roadmapZh, /3\.0\.0/);
-  assert.match(planRaw, /Status: completed, merged to main, and published in 3\.0\.1\./);
-  assert.match(planRaw, /Worker A/);
-  assert.match(planRaw, /Worker B/);
-  assert.match(planRaw, /Worker C/);
-  assert.match(planRaw, /Worker D/);
-  assert.match(planRaw, /Shared MCP broker/);
-  assert.match(planRaw, /Multiple game instances/);
-  assert.match(planRaw, /After a development branch passes the required verification gates, merge it into `main`/);
+  assert.match(roadmap, /specs\/001-route-hardening\/plan\.md/);
+  assert.match(roadmapZh, /specs\/001-route-hardening\/plan\.md/);
+  assert.match(changelog, /specs\/001-route-hardening\/research\.md/);
+  assert.match(changelogZh, /specs\/001-route-hardening\/research\.md/);
+  assert.doesNotMatch(roadmap, /docs\/superpowers/);
+  assert.doesNotMatch(roadmapZh, /docs\/superpowers/);
+  assert.doesNotMatch(changelog, /docs\/superpowers/);
+  assert.doesNotMatch(changelogZh, /docs\/superpowers/);
+  const legacyDocsRoot = join(process.cwd(), 'docs', 'superpowers');
+  const legacyRuntimePrefix = ['2026-05-07', '2.4.0'].join('-');
+  const legacyArchitecturePrefix = ['2026-05-14', '3.0.0'].join('-');
+  assert.equal(existsSync(join(legacyDocsRoot, 'specs', `${legacyRuntimePrefix}-runtime-compatibility-design.md`)), false);
+  assert.equal(existsSync(join(legacyDocsRoot, 'plans', `${legacyRuntimePrefix}-runtime-compatibility.md`)), false);
+  assert.equal(existsSync(join(legacyDocsRoot, 'plans', `${legacyArchitecturePrefix}-architecture.md`)), false);
+
+  assert.match(constitutionRaw, /Capability Catalog Is The Source Of Truth/);
+  assert.match(constitutionRaw, /Live Routes Need Live Evidence/);
+  assert.match(constitutionRaw, /Context-Budget-Safe Discovery/);
+  assert.match(constitutionRaw, /Verification Before Release Claims/);
+  assert.match(constitutionRaw, /Bilingual And Generated Docs Stay Synchronized/);
+  assert.match(routeSpecRaw, /Route Hardening/);
+  assert.match(routeSpecRaw, /19 tools/);
+  assert.match(routeSpecRaw, /22 tools/);
+  assert.match(routeSpecRaw, /FR-001/);
+  assert.match(routePlanRaw, /Implementation Plan: Route Hardening/);
+  assert.match(routePlanRaw, /Constitution Check/);
+  assert.match(routePlanRaw, /After a development branch passes the required[\s\S]*merge it into `main`/);
+  assert.match(routeResearchRaw, /2\.4\.0 Runtime Compatibility Baseline/);
+  assert.match(routeResearchRaw, /Input\.parse_input_event/);
+  assert.match(routeResearchRaw, /3\.0\.0 Architecture Baseline/);
+  assert.match(routeResearchRaw, /Shared MCP broker/);
+  assert.match(routeResearchRaw, /Multiple game instances/);
+  assert.match(routeResearchRaw, /Worker A/);
+  assert.match(routeResearchRaw, /Worker B/);
+  assert.match(routeResearchRaw, /Worker C/);
+  assert.match(routeResearchRaw, /Worker D/);
+  assert.match(routeResearchRaw, /uv trampoline failed to canonicalize script path/);
+  assert.match(routeDataModelRaw, /LiveRoute/);
+  assert.match(routeDataModelRaw, /BridgeReceipt/);
+  assert.match(routeContractRaw, /Catalog Gate/);
+  assert.match(routeContractRaw, /Live Evidence Gate/);
+  assert.match(routeQuickstartRaw, /verify:roadmap/);
+  assert.match(routeTasksRaw, /T001/);
+  assert.match(routeTasksRaw, /T019/);
+  assert.match(routeChecklistRaw, /Requirements Checklist/);
 
   assert.doesNotMatch(license, /Solomon Elias|Coding-Solo|godot-mcp/i);
   assert.doesNotMatch(roadmap, /Coding-Solo|godot-mcp|Solomon Elias/i);

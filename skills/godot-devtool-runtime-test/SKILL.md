@@ -2,7 +2,7 @@
 name: godot-devtool-runtime-test
 description: "Use with godot-devtool for running Godot projects, runtime_ws game inspection, input simulation, screenshots, debug output, and run cleanup."
 metadata:
-  version: "3.1.0"
+  version: "3.2.0"
   mcp_server: "godot-devtool"
 ---
 

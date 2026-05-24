@@ -1,16 +1,16 @@
 ---
 name: godot-devtool
-description: "Use when MCP clients and connected AI assistants work on a Godot 4 project through the godot-devtool 3.1.0 MCP server."
+description: "Use when MCP clients and connected AI assistants work on a Godot 4 project through the godot-devtool 3.2.0 MCP server."
 metadata:
-  version: "3.1.0"
+  version: "3.2.0"
   mcp_server: "godot-devtool"
 ---
 
 # Godot Devtool MCP Router
 
-Compatibility: `godot-devtool` 3.1.0.
+Compatibility: `godot-devtool` 3.2.0.
 
-Tool catalog: All 235 tools are discoverable through `get_capabilities`. The default response is a lightweight index without input schemas. Request schemas only for the active `workflow`, `routeGroup`, exact `toolNames`, or another narrow filter with `includeSchemas: true`. Unfiltered schema requests are rejected.
+Tool catalog: `tools/list` is intentionally context-budget-safe and router-only. It exposes only `get_capabilities`, `get_godot_version`, and `list_projects`, plus `_meta.toolCategories` summaries for route groups, workflows, transports, and risk levels; it has no cursor pagination and no environment-variable fallback to full schemas. All 235 tools and full input schemas are discoverable through filtered `get_capabilities`. The default `get_capabilities` response is a lightweight index without input schemas. Request schemas only for the active `workflow`, `routeGroup`, exact `toolNames`, or another narrow filter with `includeSchemas: true`. Unfiltered schema requests are rejected.
 
 Use this entry skill first. Then keep only the matching domain skill in context:
 
@@ -54,6 +54,8 @@ Always begin with:
 
     get_godot_version -> confirm Godot is visible to the MCP server
     get_capabilities  -> discover tools, workflows, route groups, transports, and bridge requirements
+
+Do not rely on `tools/list` for full schemas. Treat it as an MCP entry surface and use filtered `get_capabilities` calls for exact tool inputs.
 
 Then choose one focused schema surface:
 

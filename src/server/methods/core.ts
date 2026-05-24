@@ -24,7 +24,9 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import {
   CallToolRequestSchema,
+  ErrorCode,
   ListToolsRequestSchema,
+  McpError,
 } from '@modelcontextprotocol/sdk/types.js';
 import { analyzeGodotProject, indexGodotProjectResources } from '../../godot/projectAnalysis.js';
 import { analyzeGDScriptFile, indexGDScriptFiles, readGDScriptFile } from '../../godot/scriptAnalysis.js';
@@ -89,6 +91,7 @@ import { createToolHandlers, createUnknownToolError } from '../handlers/index.js
 import { PACKAGE_NAME, PACKAGE_VERSION, godotPathGuidance } from '../packageMetadata.js';
 import { getBrowserVisualizer } from '../transports/browserVisualizer.js';
 import { getWsBridge } from '../transports/wsBridge.js';
+import { createToolListPage } from '../toolListPolicy.js';
 import { WORKFLOW_TOOL_FILTERS } from '../routeRegistry.js';
 import { RunRegistry } from '../runs/runRegistry.js';
 import { clearRunOutput, readRunOutput } from '../runs/runOutput.js';
@@ -326,10 +329,16 @@ class GodotServerCoreMethods {
    * Set up the tool handlers for the MCP server
    */
   private setupToolHandlers() {
-    // Define available tools
-    this.server.setRequestHandler(ListToolsRequestSchema, async () => ({
-      tools: GODOT_TOOL_DEFINITIONS,
-    }));
+    // Define available tools through the lightweight router projection. Full schemas stay available through get_capabilities.
+    this.server.setRequestHandler(ListToolsRequestSchema, async (request) => {
+      if (request.params && Object.prototype.hasOwnProperty.call(request.params, 'cursor')) {
+        throw new McpError(
+          ErrorCode.InvalidParams,
+          'tools/list cursor pagination is not supported. Use get_capabilities filters to discover tools and schemas.'
+        );
+      }
+      return createToolListPage(GODOT_TOOL_DEFINITIONS);
+    });
 
     const toolHandlers = createToolHandlers(this);
 
